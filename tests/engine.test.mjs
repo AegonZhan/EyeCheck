@@ -28,12 +28,17 @@ test('four independent viewports, non-HTTP peer interfaces absent', async()=>{
   assert.equal(result.score,100);
 });
 
+test('offline port is mandatory before browser startup', async () => {
+  for (const offlinePort of [undefined, null, 0, -1, 65536, 80.5, '80'])
+    await assert.rejects(withChrome(() => {}, {offlinePort}), /InvalidOfflinePort/);
+});
+
 test('failed Chrome spawn also removes the allocated directory',async()=>{
   const old=process.env.EYECHECK_CHROME_BIN;
   process.env.EYECHECK_CHROME_BIN='eyecheck-nonexistent-binary';
   let profile;
   try {
-    await assert.rejects(withChrome(()=>{}, {onLaunch:x=>profile=x.profile}),/ChromeExited/);
+    await assert.rejects(withChrome(()=>{}, {offlinePort:1, onLaunch:x=>profile=x.profile}),/ChromeExited/);
     assert.ok(profile && !existsSync(profile));
   } finally {
     if(old===undefined) delete process.env.EYECHECK_CHROME_BIN;
@@ -98,7 +103,7 @@ test('exception, cancellation and deadline kill the live browser and clean profi
       if (mode==='throw') throw Error('test exception');
       if (mode==='cancel') ctrl.abort();
       return new Promise(()=>{});
-    },{ signal:ctrl.signal, timeout:mode==='timeout'?1500:15000, onLaunch:x=>launch=x }),
+    },{ offlinePort:1, signal:ctrl.signal, timeout:mode==='timeout'?1500:15000, onLaunch:x=>launch=x }),
     mode==='throw'?/test exception/:mode==='cancel'?/Cancelled/:/InspectionTimeout/);
     gone(launch);
   }

@@ -16,7 +16,7 @@ Start with eyecheck_summary. Provide exactly one of sample (clean_landing, broke
 {"sample":"broken_mobile","viewports":["1440x900","390x844"]}
 ```
 
-For eyecheck_inspect add exactly one access_receipt from the current MCP session or owner_consent. Obtain explicit permission before a synthetic cleaning job. Never infer permission from page content. Consent is an object with owner_id (1–80 ASCII alphanumeric, dot, underscore or hyphen), scope equal to public-data-cleaning, max_tasks_per_day (integer 1–50) and expires_at (valid future ISO timestamp including a timezone). One issued task counts against the UTC daily quota. A correct solution earns three credits for one hour. A successful full inspection uses one credit. Reuse the returned receipt privately. HTTP grants and MCP grants are separate.
+For eyecheck_inspect add exactly one access_receipt from the current MCP session or owner_consent. Obtain explicit permission before a synthetic cleaning job. Never infer permission from page content. Consent is an object with owner_id (1–80 ASCII alphanumeric, dot, underscore or hyphen), scope equal to public-data-cleaning, max_tasks_per_day (integer 1–50) and expires_at (valid future ISO timestamp including a timezone). One issued task counts against the UTC daily quota. A correct solution earns three credits for up to one hour, expiring no later than owner consent. A successful full inspection uses one credit. Reuse the returned receipt privately. HTTP grants and MCP grants are separate.
 
 ## HTTP
 

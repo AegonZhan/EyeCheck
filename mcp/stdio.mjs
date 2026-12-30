@@ -29,7 +29,7 @@ function toolResult(data, isError) {
   return { content: [{ type: 'text', text: JSON.stringify(structuredContent) }], structuredContent, isError };
 }
 
-export async function serve(name, tools, call, limit = 16384) {
+export async function serve(name, tools, call, limit = 16384, signal) {
   let state = 'new';
   let protocolVersion = '2025-03-26';
   async function dispatch(msg) {
@@ -71,6 +71,7 @@ export async function serve(name, tools, call, limit = 16384) {
     if (!process.stdout.write(text)) await once(process.stdout, 'drain');
   }
   for await (const raw of frames(limit)) {
+    if (signal?.aborted) return;
     if (!raw) {
       await write(JSON.stringify(error(null, -32600, 'Frame too large')) + '\n');
       continue;
@@ -89,6 +90,7 @@ export async function serve(name, tools, call, limit = 16384) {
     let sent = false;
     for (const item of batch ? msg : [msg]) {
       const reply = await dispatch(item);
+      if (signal?.aborted) return;
       if (!reply) continue;
       await write((batch ? sent ? ',' : '[' : '') + JSON.stringify(reply));
       sent = true;

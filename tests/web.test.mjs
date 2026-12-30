@@ -84,5 +84,5 @@ for (const [width,height] of [[1440,900],[390,844]]) test('observatory '+width+'
     await check();
     t.diagnostic(JSON.stringify({width,height,unexpected:bad.length,external:external.length,exceptions:exceptions.length,
       csp:csp.length,inline:0,overflow:0,expected402:expected.length}));
-  }),{timeout:45000});
+  }),{timeout:45000,offlinePort:Number(new URL(base).port)});
 });

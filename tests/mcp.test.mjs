@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { once } from 'node:events';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { FRAME } from '../src/inspect.mjs';
 import { solveWork } from '../web/protocol.js';
 import { sample, consent, post, listen } from './helpers.mjs';
@@ -56,6 +59,10 @@ test('stdio child, bounds and recovery, schema recursion, consent and session cr
   const {tools}=(await rpc('tools/list')).result;
   assert.deepEqual(tools.map(x=>x.name),['eyecheck_summary','eyecheck_inspect']);
   assert.ok(tools[0].annotations.readOnlyHint);
+  assert.equal(tools[0].annotations.openWorldHint, false);
+  assert.deepEqual(tools[1].annotations, {
+    readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false,
+  });
   for(const {inputSchema} of tools) {
     for(const k of ['oneOf','anyOf','allOf']) assert.ok(!(k in inputSchema));
     schema(inputSchema);
@@ -83,4 +90,43 @@ test('stdio child, bounds and recovery, schema recursion, consent and session cr
   await call({...sample,access_receipt},true);
   proc.stdin.end();
   assert.equal((await once(proc,'exit'))[0],0);
+});
+
+test('EOF cancels an active browser and removes its profile', {timeout:25000}, async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'mcp-close-'));
+  const proc = spawn(process.execPath, ['mcp/server.mjs'], {
+    env: { ...process.env, TEMP:dir, TMP:dir, TMPDIR:dir }, windowsHide:true,
+  });
+  const exit = once(proc, 'exit');
+  t.after(async () => {
+    proc.stdin.end();
+    await exit;
+    await rm(dir, {recursive:true, force:true});
+  });
+  function send(method, params, id) {
+    proc.stdin.write(JSON.stringify({jsonrpc:'2.0',method,params,id}) + '\n');
+  }
+  send('initialize', {protocolVersion:'2025-06-18'}, 1);
+  send('notifications/initialized', {});
+  send('tools/call', {name:'eyecheck_summary', arguments:{html:'<script>while(true){}</script>'}}, 2);
+  const profiles = async () => (await readdir(dir)).filter(s => s.startsWith('eyecheck-'));
+  for (let i=0; i<200 && !(await profiles()).length; i++) await sleep(25);
+  assert.equal((await profiles()).length, 1);
+  const start = Date.now();
+  proc.stdin.end();
+  assert.equal((await exit)[0], 0);
+  assert.deepEqual(await profiles(), []);
+  assert.ok(Date.now() - start < 10000, 'should cancel before the inspection deadline');
+});
+
+test('shutdown signals close idle stdin cleanly', async () => {
+  for (const signal of ['SIGINT', 'SIGTERM']) {
+    // Windows process.kill forcibly terminates Node instead of dispatching a signal.
+    const code = "process.on('newListener', n => { if (n === process.argv[1]) setImmediate(() => process.emit(n)) }); await import('./mcp/server.mjs')";
+    const proc = spawn(process.execPath, ['--input-type=module', '-e', code, signal], { windowsHide:true });
+    const exit = once(proc, 'exit');
+    const timer = setTimeout(() => proc.kill(), 5000);
+    try { assert.equal((await exit)[0], 0); }
+    finally { clearTimeout(timer); }
+  }
 });

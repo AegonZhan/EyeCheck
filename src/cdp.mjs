@@ -90,6 +90,8 @@ async function terminate(child, exited) {
 
 // One deadline covers startup, all targets and screenshots. Only our own process tree is killed.
 export async function withChrome(run, { signal, timeout = 15000, onLaunch, offlinePort } = {}) {
+  if (!Number.isInteger(offlinePort) || offlinePort < 1 || offlinePort > 65535)
+    throw problem(400, 'InvalidOfflinePort');
   signal?.throwIfAborted();
   const bin = executable();
   const profile = await mkdtemp(join(tmpdir(), 'eyecheck-'));
@@ -109,9 +111,9 @@ export async function withChrome(run, { signal, timeout = 15000, onLaunch, offli
       '--force-webrtc-ip-handling-policy=disable_non_proxied_udp',
       '--disable-features=Prerender2,SpeculationRulesPrefetch,MediaRouter,OptimizationHints',
       '--remote-debugging-port=0','--user-data-dir=' + profile,
+      '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
+      '--proxy-server=http://127.0.0.1:' + offlinePort, '--proxy-bypass-list=<-loopback>;127.0.0.1:' + offlinePort,
     ];
-    if (offlinePort) flags.push('--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
-      '--proxy-server=http://127.0.0.1:' + offlinePort, '--proxy-bypass-list=<-loopback>;127.0.0.1:' + offlinePort);
     child = spawn(bin, [...flags, 'about:blank'], {
       detached: process.platform !== 'win32', stdio: 'ignore', windowsHide: true,
     });

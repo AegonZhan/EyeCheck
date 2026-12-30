@@ -162,3 +162,16 @@ test('CLI rejects redirects, non-loopback, invalid arguments and oversize files 
   for (const url of ['http://example.invalid','http://127.0.0.1@evil.invalid','http://localhost:4173','http://127.1'])
     await assert.rejects(cli('discover','--base',url),e=>e.stderr.includes('LoopbackOnly'));
 });
+
+test('receipt outlives the challenge but never the owner consent', () => {
+  let now = Date.now();
+  const auth = createAuth(() => now);
+  const expires_at = new Date(now + 180000).toISOString();
+  const header = JSON.stringify({ ...consent(), expires_at });
+  const grant = auth.submit(solveWork(auth.challenge(header)));
+  assert.equal(grant.expires_at, expires_at);
+  now += 179999;
+  assert.ok(auth.valid(grant.receipt));
+  now++;
+  assert.equal(auth.spend(grant.receipt), false);
+});
