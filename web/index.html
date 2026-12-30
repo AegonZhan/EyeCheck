@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>EyeCheck</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header><div><img src="/mark.svg" width="38" height="38" alt="">EyeCheck</div><button id="lang">中文</button></header>
+<main>
+<p class="tag" data-t="tag"></p><h1 data-t="title"></h1>
+<p data-t="intro"></p>
+<div class="grid">
+<section>
+<label for="sample" data-t="source"></label>
+<select id="sample">
+<option value="clean_landing" data-t="clean"></option>
+<option value="broken_mobile" data-t="broken"></option>
+<option value="leaky_page" data-t="leak"></option>
+<option value="custom" data-t="custom"></option>
+</select>
+<textarea id="html" aria-label="HTML" placeholder="&lt;!doctype html&gt;" spellcheck="false" hidden></textarea>
+<label for="sizes" data-t="sizes"></label>
+<input id="sizes" value="1440x900,390x844" spellcheck="false">
+<button id="summary" data-t="summary"></button>
+<button id="inspect" data-t="inspect"></button>
+<div id="gate" hidden>
+<p data-t="gate"></p>
+<button id="sandbox" data-t="sandbox"></button>
+<label><input type="checkbox" id="consent"><span data-t="consent"></span></label>
+<button id="work" data-t="work"></button>
+</div>
+</section>
+<section class="panel">
+<div class="row"><strong data-t="report"></strong><span id="status" role="status"></span></div>
+<output id="score">—</output><small>/ 100</small>
+<div id="results"></div>
+<details id="raw" hidden><summary data-t="raw"></summary><pre id="json"></pre></details>
+</section>
+</div>
+</main>
+<footer><span data-t="foot"></span><a href="/SKILL.md">SKILL.md ↗</a></footer>
+</body></html>

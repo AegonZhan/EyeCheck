@@ -1,0 +1,13 @@
+{
+  "name": "eyecheck",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "bin": { "eyecheck-agent": "bin/eyecheck-agent.mjs" },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "mcp": "node mcp/server.mjs"
+  }
+}
