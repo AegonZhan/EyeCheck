@@ -1,10 +1,44 @@
 {
-  "name": "eyecheck",
-  "private": true,
-  "version": "0.1.0",
+  "name": "@aegonzhan/eyecheck",
+  "version": "1.0.0",
+  "description": "Detect layout collisions and overflow in offline HTML across multiple Chrome viewports.",
+  "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=24" },
-  "bin": { "eyecheck-agent": "bin/eyecheck-agent.mjs" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AegonZhan/EyeCheck.git"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "mcpName": "io.github.aegonzhan/eyecheck",
+  "bin": {
+    "eyecheck-mcp": "mcp/server.mjs"
+  },
+  "files": [
+    "mcp/",
+    "src/",
+    "bin/",
+    "samples/",
+    "web/",
+    "SKILL.md",
+    "llms.txt",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE",
+    "glama.json",
+    "server.json"
+  ],
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "ai-agent",
+    "html",
+    "chrome",
+    "responsive-design",
+    "layout-testing"
+  ],
   "scripts": {
     "start": "node src/server.mjs",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",

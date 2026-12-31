@@ -74,7 +74,11 @@ test('stdio child, bounds and recovery, schema recursion, consent and session cr
     assert.deepEqual(JSON.parse(result.content[0].text),result.structuredContent);
     return result.structuredContent;
   }
-  await call({},true,0);
+  assert.equal((await call({},false,0)).score,100);
+  assert.deepEqual(await call({}), {
+    status:'authorization_required', accepted:['access_receipt','owner_consent'], data_only:true,
+  });
+  await call({viewports:['390x844']},true,0);
   await call(sample,true);
   await call({...sample,access_receipt:receipt},true);
   await call({...sample,owner_consent:{...consent(),extra:1}},true);
