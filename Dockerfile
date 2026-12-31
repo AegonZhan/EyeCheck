@@ -1,5 +1,5 @@
 FROM node:24-slim
-LABEL io.modelcontextprotocol.server.name="io.github.aegonzhan/eyecheck"
+LABEL io.modelcontextprotocol.server.name="io.github.AegonZhan/eyecheck"
 
 WORKDIR /app
 
